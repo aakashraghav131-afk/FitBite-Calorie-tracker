@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FitBite - Calorie & Macro Meter</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for History visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div id="app-container">
+    
+    <!-- 1. LOGIN SCREEN -->
+    <div id="screen-login" class="screen active">
+      <div class="auth-hero">
+        <div class="auth-logo-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            <circle cx="12" cy="12" r="4" fill="currentColor"/>
+          </svg>
+        </div>
+        <h1 class="auth-title">FitBite</h1>
+        <p class="auth-subtitle">Track daily calories & macros accurately. Powered by USDA & IFCT databases.</p>
+        
+        <button id="btn-google-login" class="btn-google" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <button id="btn-guest-login" class="btn-guest" type="button">Continue as Guest</button>
+      </div>
+    </div>
+
+    <!-- 2. ONBOARDING / GOAL SETUP SCREEN -->
+    <div id="screen-onboarding" class="screen">
+      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 4px; color: var(--primary-blue-dark);">Personalize FitBite</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">We'll compute your exact Mifflin-St Jeor daily targets.</p>
+
+      <form id="form-onboarding">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="setup-name" class="input-control" value="Alex Reed" placeholder="Your Name">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Primary Goal</label>
+          <select id="setup-goal" class="select-control">
+            <option value="lose">Lose Weight (-0.5 kg/week)</option>
+            <option value="maintain" selected>Maintain Weight</option>
+            <option value="gain">Gain Weight (+0.5 kg/week)</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Gender</label>
+            <select id="setup-gender" class="select-control">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Age (Years)</label>
+            <input type="number" id="setup-age" class="input-control" value="25" min="12" max="100">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Height (cm)</label>
+            <input type="number" id="setup-height" class="input-control" value="175" min="100" max="230">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Current Weight (kg)</label>
+            <input type="number" id="setup-weight" class="input-control" value="70" min="30" max="250">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Workout / Activity Level</label>
+          <select id="setup-activity" class="select-control">
+            <option value="1.2">Sedentary (Office job, little exercise)</option>
+            <option value="1.375" selected>Lightly Active (1-3 days workout/week)</option>
+            <option value="1.55">Moderately Active (3-5 days workout/week)</option>
+            <option value="1.725">Very Active (6-7 days heavy workout)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 10px;">Calculate & Start Tracking</button>
+      </form>
+    </div>
+
+    <!-- 3. HOME SCREEN -->
+    <div id="screen-home" class="screen">
+      <!-- Top Header -->
+      <div class="home-header">
+        <div class="user-profile-info">
+          <div class="avatar-circle" id="home-avatar">AR</div>
+          <div>
+            <div class="user-greeting" id="home-user-name">Alex Reed</div>
+            <span class="goal-badge" id="home-goal-badge">Maintain Goal</span>
+          </div>
+        </div>
+        <div class="header-date" id="home-today-date">Sat, Jul 25</div>
+      </div>
+
+      <!-- Top Nutrition Progress Square (4 Meter Lines) -->
+      <div class="nutrition-square">
+        <!-- 1st Line: Calorie Meter -->
+        <div class="metric-bar-container">
+          <div class="metric-header">
+            <span class="metric-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3z"/>
+              </svg>
+              Calories
+            </span>
+            <span class="metric-values">
+              <span class="highlight" id="val-cal-eaten">0</span> / <span id="val-cal-target">2,200</span> kcal
+              <span id="cal-over-tag" class="over-calorie-tag" style="display: none;">+0 Over</span>
+            </span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-cal-fill" class="progress-fill bar-red" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 2nd Line: Protein -->
+        <div class="metric-bar-container">
+          <div class="metric-header">
+            <span class="metric-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              Protein
+            </span>
+            <span class="metric-values"><span class="highlight" id="val-protein-eaten">0</span> / <span id="val-protein-target">110</span> g</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-protein-fill" class="progress-fill" style="background-color: var(--primary-blue); width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 3rd Line: Carbs -->
+        <div class="metric-bar-container">
+          <div class="metric-header">
+            <span class="metric-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+              Carbs
+            </span>
+            <span class="metric-values"><span class="highlight" id="val-carbs-eaten">0</span> / <span id="val-carbs-target">275</span> g</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-carbs-fill" class="progress-fill" style="background-color: #0284C7; width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- 4th Line: Fat -->
+        <div class="metric-bar-container">
+          <div class="metric-header">
+            <span class="metric-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              Fat
+            </span>
+            <span class="metric-values"><span class="highlight" id="val-fat-eaten">0</span> / <span id="val-fat-target">73</span> g</span>
+          </div>
+          <div class="progress-track">
+            <div id="bar-fat-fill" class="progress-fill" style="background-color: #6366F1; width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meal Timeline -->
+      <div class="section-label">Today's Meals</div>
+      <div id="meals-timeline-container">
+        <!-- Breakfast, Lunch, Dinner, Snacks -->
+      </div>
+    </div>
+
+    <!-- 4. PAST PERFORMANCE / HISTORY SCREEN -->
+    <div id="screen-history" class="screen">
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 12px; color: var(--primary-blue-dark);">Past Performance</h2>
+      
+      <!-- Date Picker Bar -->
+      <div style="background-color: var(--bg-card); padding: 12px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--primary-blue-border);">
+        <span style="font-weight: 700; font-size: 13px;">Select Date:</span>
+        <input type="date" id="history-date-picker" class="input-control" style="width: auto; padding: 6px 10px;">
+      </div>
+
+      <!-- 5-Day & Weekly Performance Carousel (Moved from Home) -->
+      <div class="section-label">Weekly & 5-Day Calorie Performance</div>
+      <div class="carousel-container" id="carousel-cards-container">
+        <!-- Dynamically rendered 5-day cards -->
+      </div>
+
+      <!-- Chart Container -->
+      <div style="background-color: var(--bg-card); padding: 16px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); margin-bottom: 16px; border: 1px solid var(--primary-blue-border);">
+        <div class="section-label" style="margin-bottom: 8px;">7-Day Calorie Trend</div>
+        <canvas id="historyChart" height="180"></canvas>
+      </div>
+
+      <!-- Selected Date Log Summary -->
+      <div class="section-label">Food Log for <span id="history-log-date-label">Selected Date</span></div>
+      <div id="history-food-list" style="display: flex; flex-direction: column; gap: 8px;">
+        <!-- Rendered historical items -->
+      </div>
+    </div>
+
+    <!-- 5. PROFILE & SETTINGS SCREEN (COMPLETE PROFILE DETAILS) -->
+    <div id="screen-settings" class="screen">
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 16px; color: var(--primary-blue-dark);">Profile & Settings</h2>
+
+      <!-- Profile Summary Card -->
+      <div style="background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark)); color: white; border-radius: var(--radius-md); padding: 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 18px; box-shadow: var(--shadow-md);">
+        <div class="avatar-circle" id="settings-avatar" style="width: 50px; height: 50px; font-size: 18px; border: 2px solid rgba(255,255,255,0.8);">AR</div>
+        <div>
+          <div style="font-size: 17px; font-weight: 800;" id="settings-name-display">Alex Reed</div>
+          <div style="font-size: 12px; opacity: 0.9;" id="settings-metrics-display">MALE, 25 yrs | 70 kg | 175 cm</div>
+        </div>
+      </div>
+
+      <!-- Complete Editable Profile Form -->
+      <div class="section-label">Edit Profile & Workout Level</div>
+      <div style="background-color: var(--bg-card); padding: 16px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--primary-blue-border); margin-bottom: 18px;">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="edit-name" class="input-control">
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Gender</label>
+            <select id="edit-gender" class="select-control">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Age (Years)</label>
+            <input type="number" id="edit-age" class="input-control">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Height (cm)</label>
+            <input type="number" id="edit-height" class="input-control">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Current Weight (kg)</label>
+            <input type="number" id="edit-weight" class="input-control">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Goal Weight (kg)</label>
+            <input type="number" id="edit-goal-weight" class="input-control">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label class="form-label">Goal</label>
+            <select id="edit-goal" class="select-control">
+              <option value="lose">Lose Weight</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain">Gain Weight</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Workout / Activity Level</label>
+          <select id="edit-activity" class="select-control">
+            <option value="1.2">Sedentary (Little or no exercise)</option>
+            <option value="1.375">Lightly Active (1-3 workout days/week)</option>
+            <option value="1.55">Moderately Active (3-5 workout days/week)</option>
+            <option value="1.725">Very Active (6-7 workout days/week)</option>
+          </select>
+        </div>
+
+        <button id="btn-save-settings" class="btn-primary" type="button">Save Profile & Recalculate BMR/TDEE</button>
+      </div>
+
+      <div class="section-label">Data & Preferences</div>
+      <div style="background-color: var(--bg-card); padding: 12px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--primary-blue-border); display: flex; flex-direction: column; gap: 10px;">
+        <button id="btn-toggle-theme" class="input-control" type="button" style="text-align: left; cursor: pointer; display: flex; justify-content: space-between;">
+          <span>🌓 Theme Toggle</span>
+          <strong id="theme-status-text">Dark</strong>
+        </button>
+        <button id="btn-export-csv" class="input-control" type="button" style="text-align: left; cursor: pointer;">
+          📥 Export Food Log (CSV)
+        </button>
+        <button id="btn-clear-data" class="input-control" type="button" style="text-align: left; cursor: pointer; color: var(--color-red);">
+          ⚠️ Reset All Data
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTTOM FLOATING QUICK SEARCH & CAMERA BAR -->
+    <div id="bottom-quick-bar" class="bottom-quick-bar">
+      <input type="text" id="quick-food-input" class="quick-input" placeholder="Type e.g. 100 gm egg bhurji, 2 roti..." autocomplete="off">
+      <button id="btn-trigger-camera" class="btn-camera-scan" type="button" title="Scan Food with Camera">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Floating Search Results Dropdown -->
+    <div id="search-dropdown" class="search-dropdown"></div>
+
+    <!-- BOTTOM NAVIGATION TAB BAR -->
+    <div id="main-bottom-nav" class="bottom-nav">
+      <div class="nav-item" data-target="screen-history">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </span>
+        <span>History</span>
+      </div>
+      <div class="nav-item active" data-target="screen-home">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </span>
+        <span>Home</span>
+      </div>
+      <div class="nav-item" data-target="screen-settings">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </span>
+        <span>Settings</span>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD FOOD QUANTITY & SERVING -->
+    <div id="modal-add-food" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="modal-food-title" class="modal-title">Add Food Item</h3>
+          <button class="btn-close-modal" id="btn-close-food-modal" type="button">&times;</button>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <div class="form-group">
+            <label class="form-label">Meal Type</label>
+            <select id="modal-meal-type" class="select-control">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch" selected>Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Snacks">Snacks</option>
+            </select>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+            <div style="flex: 1;">
+              <label class="form-label">Serving Unit</label>
+              <select id="modal-serving-unit" class="select-control"></select>
+            </div>
+            <div style="flex: 1;">
+              <label class="form-label">Quantity</label>
+              <input type="number" id="modal-serving-qty" class="input-control" value="1" step="0.5" min="0.1">
+            </div>
+          </div>
+
+          <!-- Instant Computed Nutrition Preview -->
+          <div style="background-color: var(--primary-blue-light); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--primary-blue-border);">
+            <div style="font-weight: 800; color: var(--primary-blue); font-size: 14px; margin-bottom: 6px;">
+              Computed Nutrition: <span id="preview-calc-cal">0</span> kcal
+            </div>
+            <div style="display: flex; justify-content: space-around; font-size: 12px; font-weight: 700; color: var(--text-muted);">
+              <span>P: <strong id="preview-calc-p" style="color: var(--text-main)">0</strong>g</span>
+              <span>C: <strong id="preview-calc-c" style="color: var(--text-main)">0</strong>g</span>
+              <span>F: <strong id="preview-calc-f" style="color: var(--text-main)">0</strong>g</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-confirm-add-food" class="btn-primary" type="button">Add to Log</button>
+      </div>
+    </div>
+
+    <!-- MODAL: CAMERA SCANNER SIMULATOR -->
+    <div id="modal-camera-scanner" class="modal-overlay">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 class="modal-title">AI Camera Food Scanner</h3>
+          <button class="btn-close-modal" id="btn-close-camera-modal" type="button">&times;</button>
+        </div>
+
+        <div class="scanner-viewfinder">
+          <div class="viewfinder-laser"></div>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 10px;">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <div style="font-weight: 700; font-size: 14px;" id="scanner-status">Point camera at your meal</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Simulate Dish Recognition</label>
+          <select id="select-scanner-preset" class="select-control">
+            <option value="0">Egg Bhurji & Roti (97% match)</option>
+            <option value="1">2 Rotis + Yellow Dal (96% match)</option>
+            <option value="2">Chicken Biryani Portion (94% match)</option>
+            <option value="3">Boiled Eggs & Toast (98% match)</option>
+          </select>
+        </div>
+
+        <button id="btn-scan-log-now" class="btn-primary" type="button">Recognize & Auto-Log Meal</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
